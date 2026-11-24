@@ -23,7 +23,14 @@ Each pane title shows the terminal address and agent, for example `t29 sh`, and 
 
 ## Sync with the herdr app
 
-A background watcher (`bin/sync.js`, started by `[[startup]]` and restarted on the next pane focus when it died) reads `herdr-app ls` every 3 seconds (`HC_SYNC_MS`). It keeps:
+A background watcher (`bin/sync.js`, started by `[[startup]]` and restarted on the next pane focus when it died) reads `herdr-app ls` every 3 seconds (`HC_SYNC_MS`). A launchd job runs `scripts/ensure-sync.sh` every 60 seconds, so a dead watcher restarts without waiting for a pane focus. Install it once:
+
+```bash
+cp scripts/com.barnuri.hc-attach-sync.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.barnuri.hc-attach-sync.plist
+```
+
+It keeps:
 
 - one TUI workspace for each local app space that has terminals, with the space's name;
 - one TUI tab for each app tab that has terminals, with the tab's name;
