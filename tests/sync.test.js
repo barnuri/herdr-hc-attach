@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { appPlaceFor, holdPane, isAutoTabLabel, nameDirection, paneAgents, placeForPane, normalizeState, parseAppLs, parseTui, planSync, stripNumber, syncedRunArgv } = require('../lib/sync');
+const { appPlaceFor, createHealTracker, isAttachArgv, planHeal, holdPane, isAutoTabLabel, nameDirection, paneAgents, placeForPane, normalizeState, parseAppLs, parseTui, planSync, stripNumber, syncedRunArgv } = require('../lib/sync');
 
 const appJson = (spaces) => JSON.stringify({ spaces, recent: [] });
 const space = (id, name, tabs, machine = null) => ({ id, name, folder: '/tmp', machine, tabs });
@@ -256,4 +256,72 @@ test('planSync does not close the pane of a terminal the stale app snapshot miss
   } });
   const ops = paneOps(planSync(spaces, tui, state, { snapshotAt: 100, liveTerminals: new Set(['t2']) }));
   assert.deepEqual(ops, [{ type: 'closePane', terminal: 't3', paneId: 'w1:p3' }]);
+});
+
+// Heal tests: no real herdr or hc; processes come from a fake reader.
+function healSetup(procs, { recordedAt = 0 } = {}) {
+  const state = { panes: { t1: { paneId: 'w1:p1', tabId: 'tb1', recordedAt } } };
+  const tui = tuiView({ panes: { 'w1:p1': { tabId: 'w1:t1' } } });
+  const tracker = createHealTracker();
+  let now = 100_000;
+  const run = (opts = {}) => planHeal({ tracker, state, tui, liveTerminals: new Set(['t1']), now, readProcesses: () => procs, ...opts });
+  return { run, tracker, advance: (ms) => { now += ms; } };
+}
+
+test('isAttachArgv matches hc attach, with a full path and --observe', () => {
+  assert.equal(isAttachArgv(['hc', 'attach', 't1'], 't1'), true);
+  assert.equal(isAttachArgv(['/opt/bin/hc', 'attach', '--observe', 't1'], 't1'), true);
+  assert.equal(isAttachArgv(['hc', 'attach', 't2'], 't1'), false);
+  assert.equal(isAttachArgv(['/bin/zsh'], 't1'), false);
+});
+
+test('planHeal leaves a healthy pane alone, observe mode included', () => {
+  for (const argv of [['hc', 'attach', 't1'], ['hc', 'attach', '--observe', 't1']]) {
+    const { run } = healSetup([argv]);
+    for (let i = 0; i < 4; i += 1) assert.deepEqual(run().ops, []);
+  }
+});
+
+test('planHeal waits for a second broken pass, and a healthy pass resets the count', () => {
+  const { run } = healSetup([['/bin/zsh']]);
+  assert.deepEqual(run().ops, []);
+  assert.deepEqual(run().ops, [{ type: 'healPane', terminal: 't1', paneId: 'w1:p1', reason: 'attach not running: foreground=zsh' }]);
+  const reset = healSetup([['/bin/zsh']]);
+  reset.run();
+  reset.run({ readProcesses: () => [['hc', 'attach', 't1']] });
+  assert.deepEqual(reset.run().ops, []);
+});
+
+test('planHeal skips a pane younger than 6 s and a terminal hc no longer lists', () => {
+  const young = healSetup([['/bin/zsh']], { recordedAt: 98_000 });
+  young.run();
+  assert.deepEqual(young.run().ops, []);
+  const ended = healSetup([['/bin/zsh']]);
+  ended.run({ liveTerminals: new Set() });
+  assert.deepEqual(ended.run({ liveTerminals: new Set() }).ops, []);
+  assert.deepEqual(ended.run({ liveTerminals: null }).ops, []);
+});
+
+test('planHeal gives up after 3 heals in 10 minutes, logs once, and tries again later', () => {
+  const { run, advance } = healSetup([['/bin/zsh']]);
+  let healed = 0;
+  const notes = [];
+  for (let i = 0; i < 8; i += 1) {
+    const result = run();
+    healed += result.ops.length;
+    notes.push(...result.notes);
+    advance(3000);
+  }
+  assert.equal(healed, 3);
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /giving up/);
+  advance(11 * 60 * 1000);
+  assert.equal(run().ops.length, 1);
+});
+
+test('planHeal with commit false does not change the counters', () => {
+  const { run } = healSetup([['/bin/zsh']]);
+  run({ commit: false });
+  run({ commit: false });
+  assert.deepEqual(run().ops, []);
 });

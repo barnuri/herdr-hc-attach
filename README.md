@@ -51,6 +51,8 @@ What it does:
 
 The mapping (app space → TUI workspace, app tab → TUI tab, terminal → pane) is kept in `sync-state.json` in the plugin state dir (`$HERDR_PLUGIN_STATE_DIR`, else `~/.local/state/herdr/plugins/barnuri.hc-attach/`, where herdr puts it), under a lock shared with the actions. A restart never opens a pane twice. When every synced pane is gone at once (the TUI server restarted), the watcher opens them again without asking.
 
+The watcher also checks that each synced pane still runs `hc attach <t>` (`--observe` counts) while its terminal is live. A pane that runs something else (for example a plain shell after a failed attach) on 2 passes in a row, and is older than 6 s, gets a `healPane` op: the pane is closed and opened again with `hc attach`, and `sync.log` shows one line with the reason. Each terminal heals at most 3 times per 10 minutes, then the watcher logs `giving up` once and leaves the pane. A terminal that ended is still handled by the close-when-ended rule. A dry run shows no heal on its first look, because it needs 2 passes.
+
 Check what one pass would do, without changing anything:
 
 ```bash

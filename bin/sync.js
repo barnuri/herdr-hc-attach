@@ -47,8 +47,9 @@ function takePidFile() {
 }
 
 function pass(dryRun) {
-  const { ops, errors } = syncOnce({ dryRun, plan: planSync });
+  const { ops, errors, notes = [] } = syncOnce({ dryRun, plan: planSync });
   for (const error of errors) log(error);
+  for (const note of notes) log(note);
   return ops;
 }
 
