@@ -228,7 +228,7 @@ test('syncedRunArgv labels a kept shell for the app', () => {
 });
 
 test('normalizeState fills missing keys and drops bad ones', () => {
-  assert.deepEqual(normalizeState({ panes: [], spaces: { a: 'w' } }), { spaces: { a: 'w' }, tabs: {}, panes: {}, detached: {}, asked: {}, names: {} });
+  assert.deepEqual(normalizeState({ panes: [], spaces: { a: 'w' } }), { spaces: { a: 'w' }, tabs: {}, panes: {}, detached: {}, asked: {}, names: {}, adopted: {} });
 });
 
 test('holdPane keeps a pane whose terminal hc still lists as live', () => {
