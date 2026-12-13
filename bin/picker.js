@@ -63,41 +63,31 @@ function showMessage(text) {
   render();
 }
 
-// Splits origin pane right, runs `hc attach`, and names the new pane.
+// Opens one terminal in its own new tab (no split).
 function openSplit(terminal, { observe }) {
   const argv = attachArgv(terminal.address, { observe });
-  const split = runHerdr(['pane', 'split', originPane, '--direction', 'right', ...(terminal.cwd ? ['--cwd', terminal.cwd] : []), ...PLAIN_ENV]);
-  const paneId = findPaneId(split);
+  const tab = runHerdr(['tab', 'create', '--label', terminal.address, '--focus', ...(terminal.cwd ? ['--cwd', terminal.cwd] : []), ...PLAIN_ENV]);
+  const paneId = findPaneId(tab);
   if (!paneId) {
-    throw new Error('herdr pane split returned no pane id');
+    throw new Error('herdr tab create returned no pane id');
   }
   runHerdr(['pane', 'run', paneId, ['hc', ...argv].join(' ')]);
   runHerdr(['pane', 'rename', paneId, paneTitle(terminal, { observe })]);
   return paneId;
 }
 
-// Opens every live terminal in one new tab. Each new pane splits the previous one, alternating right and down.
+// Opens every live terminal, each in its own new tab (no splits).
 function openAll(terminals) {
-  const tab = runHerdr(['tab', 'create', '--label', 'hc attach', '--focus', ...PLAIN_ENV]);
-  let previous = findPaneId(tab);
-  if (!previous) {
-    throw new Error('herdr tab create returned no pane id');
-  }
-  terminals.forEach((terminal, i) => {
+  for (const terminal of terminals) {
     const argv = attachArgv(terminal.address);
-    let paneId = previous;
-    if (i > 0) {
-      const direction = i % 2 ? 'right' : 'down';
-      const split = runHerdr(['pane', 'split', previous, '--direction', direction, ...(terminal.cwd ? ['--cwd', terminal.cwd] : []), ...PLAIN_ENV]);
-      paneId = findPaneId(split);
-      if (!paneId) {
-        throw new Error('herdr pane split returned no pane id');
-      }
-      previous = paneId;
+    const tab = runHerdr(['tab', 'create', '--label', terminal.address, ...(terminal.cwd ? ['--cwd', terminal.cwd] : []), ...PLAIN_ENV]);
+    const paneId = findPaneId(tab);
+    if (!paneId) {
+      throw new Error('herdr tab create returned no pane id');
     }
     runHerdr(['pane', 'run', paneId, ['hc', ...argv].join(' ')]);
     runHerdr(['pane', 'rename', paneId, paneTitle(terminal)]);
-  });
+  }
 }
 
 function finish(code) {
