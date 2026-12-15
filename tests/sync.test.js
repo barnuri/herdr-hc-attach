@@ -325,3 +325,12 @@ test('planHeal with commit false does not change the counters', () => {
   run({ commit: false });
   assert.deepEqual(run().ops, []);
 });
+
+test('dropTerminals removes hidden terminals from every tab and returns them', () => {
+  const { dropTerminals } = require('../lib/sync');
+  const spaces = [{ spaceId: 'sp1', tabs: [{ tabId: 'tb1', terminals: ['t1', 't2'], agents: { t2: { app: 'sh' } } }] }];
+  const dropped = dropTerminals(spaces, new Set(['t2']));
+  assert.deepEqual(dropped, ['t2']);
+  assert.deepEqual(spaces[0].tabs[0].terminals, ['t1']);
+  assert.deepEqual(spaces[0].tabs[0].agents, {});
+});

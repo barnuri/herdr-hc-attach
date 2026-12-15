@@ -60,6 +60,8 @@ node bin/sync.js --dry-run   # prints the ops as JSON
 node bin/sync.js --once      # runs one pass
 ```
 
+Hidden terminals: a terminal labeled `orch=1`, `orch-skill=1` or `herdr.hide=1` (the orch skill sets the first two) is never shown. The watcher skips it, the picker and attach-all do not list it, and a real pass removes its `herdr.space` and `herdr.tab` labels and parks its app pane (the terminal keeps running). Its TUI pane closes.
+
 Limits:
 
 - Focus, zoom and splits are not synced. The TUI splits each tab right and down in turn.
