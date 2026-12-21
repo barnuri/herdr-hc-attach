@@ -21,7 +21,7 @@ const queryService = (name) => sc('query', name);
 const isInstalled = () => queryService(opts.name).status === 0;
 const isRunning = () => /STATE\s*:\s*4\s+RUNNING/.test(queryService(opts.name).stdout || '');
 const isElevated = () => spawnSync('net.exe', ['session'], { stdio: 'ignore' }).status === 0;
-const currentAccount = () => `${process.env.USERDOMAIN || os.hostname()}\\${os.userInfo().username}`;
+const currentAccount = () => `.\\${os.userInfo().username}`;
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
 function relaunchElevated() {
