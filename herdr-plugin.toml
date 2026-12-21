@@ -3,7 +3,7 @@ name = "hc attach"
 version = "0.1.0"
 min_herdr_version = "0.9.0"
 description = "Open live herdr-core (hc) terminals as herdr panes: attach, watch view-only, or attach all"
-platforms = ["linux", "macos"]
+platforms = ["linux", "macos", "windows"]
 
 [[panes]]
 id = "picker"
@@ -49,9 +49,9 @@ placement = "popup"
 
 # Keeps TUI workspaces, tabs and panes in step with the herdr app's spaces, tabs and terminals.
 [[startup]]
-command = ["bash", "scripts/ensure-sync.sh"]
+command = ["node", "scripts/ensure-sync.js"]
 
 # Heals a dead watcher on the next pane focus.
 [[events]]
 on = "pane.focused"
-command = ["bash", "scripts/ensure-sync.sh"]
+command = ["node", "scripts/ensure-sync.js"]

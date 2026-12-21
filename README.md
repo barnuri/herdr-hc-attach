@@ -73,6 +73,20 @@ Limits:
 - `hc: new synced terminal` in an unsynced TUI workspace makes a new app space. The watcher then renames the TUI workspace to the app's name for it (its folder).
 - Workspaces and tabs the watcher opened stay when their app space or tab closes; their panes close.
 
+## Run the watcher as a Windows service
+
+On Windows the watcher can run as the WinSW service `herdr-hc-attach-sync` (`node bin/sync.js`, working dir = this repo, starts at boot, restarts on failure, depends on the `herdr-server` service when it exists). It runs as the installing user; an empty password is accepted (`SERVICE_PASSWORD=""`, Enter at the prompt, or no terminal). The service `PATH` gets the folders of `hc.exe` and `herdr-app.exe` (found on `PATH`, or add `--path-add <dir>`).
+
+```powershell
+# elevated terminal (or add --elevate)
+npm run service:install      # idempotent; --name N changes the service name; --dry-run prints the plan and XML
+npm run service:status
+npm run service:retire-task  # removes a scheduled task of the same name, only if the service runs
+npm run service:uninstall
+```
+
+`scripts/ensure-sync.js` (the Windows-safe `ensure-sync.sh`) starts no second watcher while the service runs. Windows needs blank-password logon allowed (`LimitBlankPasswordUse` = 0) for an empty password.
+
 ## Caveats
 
 - Size: a synced pane is a normal attach, so the app and the TUI resize the terminal to their own pane in turn ("size fights"). The program redraws at the last size set. Use watch for a view-only side.
