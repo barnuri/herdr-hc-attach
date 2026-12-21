@@ -5,13 +5,23 @@
   "author": "barnuri",
   "license": "MIT",
   "type": "commonjs",
-  "engines": { "node": ">=22.0.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "test": "node --test \"tests/*.test.js\"",
     "service:install": "node scripts/service.js install",
     "service:uninstall": "node scripts/service.js uninstall",
     "service:status": "node scripts/service.js status",
-    "service:retire-task": "node scripts/service.js retire-task"
+    "service:retire-task": "node scripts/service.js retire-task",
+    "server-service:install": "node scripts/server-service.js install",
+    "server-service:uninstall": "node scripts/server-service.js uninstall"
   },
-  "keywords": ["herdr", "herdr-plugin", "hc", "herdr-core", "terminal"]
+  "keywords": [
+    "herdr",
+    "herdr-plugin",
+    "hc",
+    "herdr-core",
+    "terminal"
+  ]
 }

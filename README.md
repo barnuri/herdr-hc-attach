@@ -105,3 +105,7 @@ The tests cover the pure logic in `lib/hc.js` (parse, filter, attach argv, pane 
 ## Licence
 
 MIT.
+
+### herdr-server service (Windows)
+
+`node scripts/server-service.js install` runs `herdr.exe server` as the WinSW service `herdr-server` under the installing user (restart on failure, logs in `%ProgramData%\herdr-server\logs`). The sync service above depends on it when it exists. Set `SERVICE_PASSWORD_EMPTY=1` for an account with no password, or `SERVICE_PASSWORD`. When the target session already has live panes, install registers the service **disabled** and does not start it (a second server would fight the desktop one); `--force` overrides, `--disabled` forces it. Other flags: `--session S` (named session), `--name N`, `--herdr PATH`, `--dry-run`, `--elevate`. Commands: `install`, `uninstall`, `status`.
